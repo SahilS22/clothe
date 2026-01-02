@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" style=""><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Agentic AI vs Generative AI</title>
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&amp;display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet">
+<style>
+        body { margin: 0; padding: 0; font-family: 'Inter', sans-serif; background-color: #0f172a; }
+        .slide-container { 
+            width: 1280px; 
+            height: 720px; 
+            position: relative; 
+            overflow: hidden; 
+            background-color: #0B1120; /* Very dark blue/slate */
+            display: flex;
+            flex-direction: column;
+        }
+        
+        /* Decorative circles */
+        .circle-1 {
+            position: absolute;
+            top: -150px;
+            left: -150px;
+            width: 500px;
+            height: 500px;
+            border-radius: 50%;
+            background-color: #1e3a8a; /* Blue 900 */
+            opacity: 0.15;
+            z-index: 0;
+        }
+        
+        .circle-2 {
+            position: absolute;
+            bottom: -100px;
+            right: -100px;
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            background-color: #4c1d95; /* Violet 900 */
+            opacity: 0.15;
+            z-index: 0;
+        }
+
+        .content-wrapper {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .glass-card {
+            background-color: rgba(30, 41, 59, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+    </style>
+</head>
+<body style="">
+<div class="slide-container">
+<!-- Background Decorations -->
+<div class="circle-1"></div>
+<div class="circle-2"></div>
+<!-- Grid Pattern Overlay via SVG -->
+<svg class="absolute inset-0 w-full h-full opacity-5 pointer-events-none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<pattern height="40" id="grid" patternUnits="userSpaceOnUse" width="40">
+<path d="M 40 0 L 0 0 0 40" fill="none" stroke="white" stroke-width="0.5"></path>
+</pattern>
+</defs>
+<rect fill="url(#grid)" height="100%" width="100%"></rect>
+</svg>
+<!-- Main Content -->
+<div class="content-wrapper">
+<!-- Top Tag -->
+<div class="mb-8 flex items-center space-x-3 bg-gray-800 bg-opacity-50 px-4 py-2 rounded-full border border-gray-700">
+<span class="w-2 h-2 rounded-full bg-blue-400"></span>
+<p class="text-blue-100 text-sm font-semibold tracking-widest uppercase">Technology Comparison Series</p>
+</div>
+<!-- Title Section -->
+<div class="text-center mb-8 relative">
+<h1 class="text-7xl font-extrabold text-white leading-tight tracking-tight mb-2">
+<span class="text-blue-400">Agentic AI</span>
+<span class="text-gray-600 text-5xl align-middle mx-4">vs</span>
+<span class="text-purple-400">Generative AI</span>
+</h1>
+<div class="w-32 h-1 bg-gray-700 mx-auto rounded-full mt-6"></div>
+</div>
+<!-- Subtitle -->
+<p class="text-gray-300 text-xl font-light max-w-3xl text-center leading-relaxed mb-12">
+                Understanding the shift from reactive content generation to proactive, autonomous decision-making systems.
+            </p>
+<!-- Visual Icons / Cards -->
+<div class="flex space-x-8">
+<!-- Card 1 -->
+<div class="glass-card rounded-xl p-6 w-64 flex flex-col items-center border-t-4 border-purple-500">
+<div class="w-12 h-12 rounded-full bg-purple-900 flex items-center justify-center mb-4 text-purple-300">
+<i class="fa-solid fa-wand-magic-sparkles text-xl"></i>
+</div>
+<h3 class="text-white font-bold text-lg mb-1">Generative</h3>
+<p class="text-gray-400 text-sm text-center">Creates content &amp; code</p>
+</div>
+<!-- Card 2 -->
+<div class="glass-card rounded-xl p-6 w-64 flex flex-col items-center border-t-4 border-blue-500">
+<div class="w-12 h-12 rounded-full bg-blue-900 flex items-center justify-center mb-4 text-blue-300">
+<i class="fa-solid fa-robot text-xl"></i>
+</div>
+<h3 class="text-white font-bold text-lg mb-1">Agentic</h3>
+<p class="text-gray-400 text-sm text-center">Executes goals &amp; tasks</p>
+</div>
+</div>
+</div>
+<!-- Footer -->
+<div class="absolute bottom-0 left-0 w-full p-8 flex justify-between items-end z-20">
+<div class="text-left">
+<p class="text-gray-500 text-xs uppercase tracking-widest mb-1">Presentation By&nbsp;</p><p class="text-gray-500 text-xs uppercase tracking-widest mb-1">Sanskruti Bhoyar</p>
+
+</div>
+<div class="text-right">
+<p class="text-gray-500 text-xs uppercase tracking-widest mb-1">Date</p>
+<p class="text-white font-semibold">2025-12-22</p>
+</div>
+</div>
+</div>
+
+</body></html>

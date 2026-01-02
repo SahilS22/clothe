@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel | LuxeAttire</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <style>
+        /* --- RESET & VARIABLES --- */
+        :root {
+            --sidebar-bg: #1a1a1a;
+            --sidebar-text: #ffffff;
+            --sidebar-width: 280px;
+            
+            --gold: #c5a47e; 
+            --gold-hover: #b08d65;
+            
+            --bg-body: #f4f6f9;
+            --bg-card: #ffffff;
+            
+            --text-main: #333;
+            --text-muted: #777;
+            --border-light: #e9ecef;
+            --input-bg: #f8f9fa;
+            
+            --danger: #ff4d4d;
+            --success: #25D366;
+            --info: #17a2b8;
+        }
+
+        * { box-sizing: border-box; outline: none; }
+
+        body { 
+            font-family: 'Poppins', sans-serif; 
+            background-color: var(--bg-body); 
+            margin: 0; 
+            padding: 0; 
+            color: var(--text-main); 
+            height: 100vh;
+            overflow: hidden; 
+        }
+
+        /* --- LOGIN SCREEN --- */
+        .login-wrapper {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            display: flex; align-items: center; justify-content: center; 
+            background: var(--sidebar-bg); z-index: 9999;
+        }
+        .login-box {
+            background: white; padding: 50px; width: 100%; max-width: 400px; 
+            border-radius: 12px; text-align: center;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+        }
+        .login-input { width: 100%; padding: 15px; margin-bottom: 20px; border: 1px solid #ddd; border-radius: 8px; background: var(--input-bg); }
+        .login-btn { width: 100%; padding: 15px; background: var(--gold); color: white; border: none; font-weight: 600; cursor: pointer; border-radius: 8px; font-size: 1rem; }
+        
+        /* --- ADMIN LAYOUT --- */
+        .admin-container {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* --- SIDEBAR --- */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--sidebar-bg);
+            color: var(--sidebar-text);
+            display: flex;
+            flex-direction: column;
+            padding: 30px;
+            flex-shrink: 0;
+            box-shadow: 5px 0 15px rgba(0,0,0,0.05);
+        }
+
+        .brand-logo {
+            margin-bottom: 50px;
+        }
+        .brand-logo h3 {
+            font-weight: 400;
+            font-size: 1.5rem;
+            margin: 0;
+            line-height: 1.2;
+            color: #fff;
+        }
+        .brand-logo span {
+            color: var(--gold);
+            font-style: italic;
+            font-weight: 300;
+        }
+
+        .nav-links {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            flex-grow: 1;
+        }
+        .nav-links li { margin-bottom: 15px; }
+        .nav-btn {
+            background: transparent;
+            border: none;
+            color: #888;
+            font-family: inherit;
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 12px 15px;
+            width: 100%;
+            text-align: left;
+            border-radius: 8px;
+            transition: 0.3s;
+        }
+        .nav-btn:hover, .nav-btn.active {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--gold);
+        }
+        .nav-btn i { width: 20px; }
+
+        .sidebar-footer {
+            margin-top: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .website-btn {
+            display: block;
+            text-align: center;
+            text-decoration: none;
+            background: var(--gold);
+            color: #fff;
+            padding: 12px;
+            border-radius: 6px;
+            font-weight: 500;
+            transition: 0.3s;
+        }
+        .website-btn:hover { background: var(--gold-hover); }
+
+        .logout-btn {
+            background: transparent;
+            border: 1px solid #333;
+            color: #777;
+            padding: 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .logout-btn:hover { border-color: var(--danger); color: var(--danger); }
+
+
+        /* --- MAIN CONTENT AREA --- */
+        .main-content {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 40px;
+            background: var(--bg-body);
+        }
+
+        /* VIEW TOGGLING */
+        .admin-view { display: none; animation: fadeIn 0.4s ease; }
+        .admin-view.active { display: block; }
+        @keyframes fadeIn { from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);} }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        .page-title h2 { font-size: 1.8rem; font-weight: 600; color: var(--text-main); margin: 0; }
+        .page-title p { color: var(--text-muted); font-size: 0.9rem; margin-top: 5px; }
+
+        /* --- CARDS & FORMS --- */
+        .content-card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 40px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.03);
+            margin-bottom: 30px;
+            border: 1px solid var(--border-light);
+        }
+
+        .card-header-icon {
+            color: var(--gold);
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .card-title-text {
+            font-family: 'Georgia', serif; 
+            font-size: 1.5rem;
+            color: var(--gold);
+            font-style: italic;
+        }
+
+        /* Form Grid Layout */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .form-control {
+            width: 100%;
+            background: var(--input-bg);
+            border: 1px solid #eee;
+            border-radius: 6px;
+            padding: 12px 15px;
+            font-size: 0.95rem;
+            color: #333;
+            font-family: 'Poppins', sans-serif;
+            transition: 0.3s;
+        }
+        .form-control:focus {
+            background: #fff;
+            border-color: var(--gold);
+            box-shadow: 0 0 0 3px rgba(197, 164, 126, 0.1);
+        }
+        textarea.form-control { resize: vertical; min-height: 100px; }
+
+        /* Badges Checkboxes */
+        .badges-container {
+            display: flex;
+            gap: 20px;
+            margin-top: 10px;
+        }
+        .custom-check {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            color: #555;
+            font-size: 0.95rem;
+            user-select: none;
+        }
+        .custom-check input {
+            width: 18px; height: 18px;
+            accent-color: var(--gold);
+            cursor: pointer;
+        }
+
+        /* Save Button */
+        .save-btn {
+            width: 100%;
+            background: var(--gold);
+            color: #fff;
+            border: none;
+            padding: 16px;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .save-btn:hover { background: var(--gold-hover); transform: translateY(-2px); box-shadow: 0 10px 20px rgba(197, 164, 126, 0.3); }
+
+        .cancel-btn {
+            background: #eee; color: #333; margin-top: 15px;
+        }
+        .cancel-btn:hover { background: #e0e0e0; box-shadow: none; transform: none; }
+
+        /* --- MANAGE FILTERS STYLES --- */
+        .filter-section-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 15px;
+            border-bottom: 2px solid var(--gold);
+            display: inline-block;
+            padding-bottom: 5px;
+        }
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .add-btn {
+            background: #333;
+            color: #fff;
+            border: none;
+            padding: 0 20px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        .tags-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+        .tag-pill {
+            background: #fff;
+            border: 1px solid var(--gold);
+            color: #333;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .tag-delete {
+            color: var(--danger);
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        /* --- STATS DASHBOARD --- */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 30px; }
+        .stat-card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 5px 15px rgba(0,0,0,0.03); border-bottom: 4px solid var(--gold); display: flex; align-items: center; justify-content: space-between; }
+        .stat-info h3 { margin: 0; font-size: 2.2rem; color: var(--sidebar-bg); }
+        .stat-info p { margin: 0; color: #999; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; }
+        .stat-icon { font-size: 2rem; color: #f0f0f0; }
+
+        /* --- INVENTORY LIST --- */
+        .filter-tabs { display: flex; gap: 10px; margin-bottom: 20px; overflow-x: auto; padding-bottom: 5px; border-bottom: 1px solid var(--border-light); }
+        .filter-btn { background: none; border: none; padding: 10px 20px; cursor: pointer; color: #999; font-weight: 500; font-size: 0.95rem; white-space: nowrap; transition: 0.3s; }
+        .filter-btn.active { color: var(--gold); border-bottom: 2px solid var(--gold); font-weight: 700; }
+
+        .product-list { display: flex; flex-direction: column; gap: 10px; }
+        .p-item { 
+            display: flex; justify-content: space-between; align-items: center; 
+            padding: 15px 20px; background: #fff; border: 1px solid var(--border-light); 
+            border-radius: 8px; transition: 0.2s; 
+        }
+        .p-item:hover { transform: translateX(5px); border-left: 4px solid var(--gold); }
+        .p-left { display: flex; gap: 20px; align-items: center; }
+        .p-img { width: 60px; height: 60px; border-radius: 6px; object-fit: cover; background: #f0f0f0; }
+        .p-info h4 { margin: 0; font-size: 1rem; color: #333; font-weight: 600; }
+        .p-info small { color: #888; font-size: 0.85rem; }
+        
+        .p-actions { display: flex; gap: 10px; }
+        .btn-icon { width: 36px; height: 36px; border-radius: 6px; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s; font-size: 0.9rem; }
+        .btn-edit { background: #eaf4ff; color: var(--info); }
+        .btn-edit:hover { background: var(--info); color: white; }
+        .btn-delete { background: #ffeaea; color: var(--danger); }
+        .btn-delete:hover { background: var(--danger); color: white; }
+        .btn-star { background: #fff9e6; color: #dcdcdc; }
+        .btn-star.active { color: var(--gold); }
+        
+        /* Sizes Checkbox Styling */
+        .size-grid { display: flex; gap: 10px; flex-wrap: wrap; }
+        .size-tag {
+            cursor: pointer;
+            user-select: none;
+        }
+        .size-tag input { display: none; }
+        .size-tag span {
+            display: block;
+            padding: 8px 12px;
+            background: var(--input-bg);
+            border: 1px solid #eee;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            color: #555;
+            transition: 0.2s;
+        }
+        .size-tag input:checked + span {
+            background: var(--sidebar-bg);
+            color: var(--gold);
+            border-color: var(--sidebar-bg);
+        }
+
+        /* Upload Tabs */
+        .upload-tabs { display: flex; gap: 0; border: 1px solid var(--border-light); border-radius: 6px; overflow: hidden; margin-bottom: 10px; }
+        .tab-btn { flex: 1; padding: 10px; background: #fff; cursor: pointer; text-align: center; font-size: 0.85rem; color: #777; transition: 0.2s; }
+        .tab-btn.active { background: var(--gold); color: white; font-weight: 600; }
+        
+        #progress-container { height: 4px; background: #eee; width: 100%; margin-top: 5px; display: none; border-radius: 2px; }
+        #progress-bar { height: 100%; background: var(--success); width: 0%; border-radius: 2px; }
+
+    </style>
+
+    <!-- FIREBASE (Compat) -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-storage-compat.js"></script>
+</head>
+<body>
+
+    <!-- 1. LOGIN SCREEN -->
+    <div class="login-wrapper" id="login-view">
+        <div class="login-box">
+            <h2 style="color: var(--gold); margin-bottom: 5px;">LuxeAttire</h2>
+            <p style="color:#777; margin-bottom:30px;">Admin Access</p>
+            <input type="email" id="adminEmail" class="login-input" placeholder="Email Address">
+            <input type="password" id="adminPass" class="login-input" placeholder="Password">
+            <button onclick="login()" class="login-btn">Login to Dashboard</button>
+            <p id="login-error" style="color:red; font-size:0.8rem; margin-top:10px;"></p>
+        </div>
+    </div>
+
+    <!-- 2. ADMIN DASHBOARD LAYOUT -->
+    <div id="dashboard-view" class="admin-container" style="display:none;">
+        
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="brand-logo">
+                <h3>ONEX<br><span>ADMIN</span></h3> 
+            </div>
+
+            <ul class="nav-links">
+                <li>
+                    <button class="nav-btn active" onclick="switchView('products')">
+                        <i class="fas fa-layer-group"></i> Catalogues
+                    </button>
+                </li>
+                <li>
+                    <button class="nav-btn" onclick="switchView('filters')">
+                        <i class="fas fa-filter"></i> Manage Filters
+                    </button>
+                </li>
+                <li>
+                    <button class="nav-btn" onclick="switchView('dashboard')">
+                        <i class="fas fa-chart-line"></i> Dashboard Stats
+                    </button>
+                </li>
+                <li>
+                    <button class="nav-btn" onclick="switchView('promos')">
+                        <i class="fas fa-sliders-h"></i> Manage Promos
+                    </button>
+                </li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <a href="shop.html" target="_blank" class="website-btn"><i class="fas fa-external-link-alt"></i> Go to Website</a>
+                <button onclick="logout()" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            
+            <!-- VIEW: PRODUCTS (Add/Edit + List) -->
+            <div id="view-products" class="admin-view active">
+                <div class="page-header">
+                    <div class="page-title">
+                        <h2>Product Management</h2>
+                        <p>Add new items or edit existing inventory.</p>
+                    </div>
+                </div>
+
+                <!-- ADD/EDIT FORM -->
+                <div class="content-card">
+                    <div class="card-header-icon">
+                        <i class="fas fa-link"></i>
+                        <span class="card-title-text" id="formTitle">Add Catalogue via Link</span>
+                    </div>
+
+                    <input type="hidden" id="editProductId">
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Product Title</label>
+                            <input type="text" id="pName" class="form-control" placeholder="e.g. Luxury Watches 2025">
+                        </div>
+                        <div class="form-group">
+                            <label>Category</label>
+                            <select id="pCategory" class="form-control" onchange="populateTypeDropdown()">
+                                <option value="">Select Category...</option>
+                                <!-- Populated Dynamically via JS -->
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 25px;">
+                        <label>Sub-Type (Filtered by Category)</label>
+                        <select id="pType" class="form-control">
+                            <option value="">Select Category First...</option>
+                            <!-- Populated Dynamically via JS -->
+                        </select>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Price (₹)</label>
+                            <input type="number" id="pPrice" class="form-control" placeholder="0.00">
+                        </div>
+                        <div class="form-group">
+                            <label>Brand</label>
+                            <input type="text" id="pBrand" class="form-control" placeholder="Brand Name">
+                        </div>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Cover Image</label>
+                             <div class="upload-tabs">
+                                <div class="tab-btn active" id="tab-file" onclick="setMode('file')">Upload</div>
+                                <div class="tab-btn" id="tab-url" onclick="setMode('url')">Link</div>
+                            </div>
+                            <div id="file-area">
+                                <input type="file" id="pFile" class="form-control" accept="image/*" style="padding: 9px;">
+                                <div id="progress-container"><div id="progress-bar"></div></div>
+                            </div>
+                            <div id="url-area" style="display:none;">
+                                <input type="text" id="pUrl" class="form-control" placeholder="https://...">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Description</label>
+                            <textarea id="pDesc" class="form-control" placeholder="Product details..."></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Sizes -->
+                    <div class="form-group">
+                        <label>Available Sizes</label>
+                        <div class="size-grid" id="dynamicSizeGrid">
+                            <!-- Populated Dynamically via JS -->
+                            <span style="color:#999; font-size:0.9rem;">Loading sizes...</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group" style="margin-top: 20px;">
+                        <label>Extra Carousel Images (Popup)</label>
+                        <textarea id="pExtraImages" class="form-control" style="min-height: 60px;" placeholder="Paste one URL per line for the popup slider"></textarea>
+                    </div>
+
+                    <!-- Badges Checkboxes -->
+                    <div class="form-group">
+                        <label>Badges (Optional)</label>
+                        <div class="badges-container">
+                            <label class="custom-check">
+                                <input type="checkbox" id="pFeatured"> Featured / New Arrival
+                            </label>
+                        </div>
+                    </div>
+
+                    <button class="save-btn" id="submitBtn" onclick="saveProduct()">Save Catalogue</button>
+                    <button class="save-btn cancel-btn" onclick="resetForm()">Reset Form</button>
+                </div>
+
+                <!-- INVENTORY LIST -->
+                <div class="page-header" style="margin-top: 50px;">
+                    <div class="page-title">
+                        <h2>Inventory List</h2>
+                    </div>
+                </div>
+
+                <div class="filter-tabs" id="inventoryTabs">
+                    <button class="filter-btn active" onclick="filterList('all', this)">All Items</button>
+                    <!-- Tabs will be populated dynamically -->
+                </div>
+                
+                <div class="product-list" id="inventoryList">
+                    <!-- Populated via JS -->
+                    <div style="text-align:center; padding:40px; color:#999;">Loading Inventory...</div>
+                </div>
+            </div> 
+
+
+            <!-- VIEW: MANAGE FILTERS (NEW) -->
+            <div id="view-filters" class="admin-view">
+                <div class="page-header">
+                    <div class="page-title">
+                        <h2>Manage Filters</h2>
+                        <p>Add, Update, or Delete Categories, Sub-Types, and Sizes.</p>
+                    </div>
+                </div>
+
+                <!-- 1. CATEGORIES -->
+                <div class="content-card">
+                    <div class="filter-section-title">1. Main Categories</div>
+                    <div class="input-group">
+                        <input type="text" id="newCategoryInput" class="form-control" placeholder="New Category Name (e.g. Kids)">
+                        <button class="add-btn" onclick="addCategory()">Add</button>
+                    </div>
+                    <div class="tags-container" id="categoryTags">
+                        <!-- JS populated -->
+                    </div>
+                </div>
+
+                <!-- 2. SUB TYPES -->
+                <div class="content-card">
+                    <div class="filter-section-title">2. Sub-Types (Product Types)</div>
+                    <div class="input-group">
+                        <select id="targetCategorySelect" class="form-control" style="max-width: 200px;">
+                            <option value="">Select Category...</option>
+                        </select>
+                        <input type="text" id="newTypeInput" class="form-control" placeholder="New Sub-Type (e.g. Shirts)">
+                        <button class="add-btn" onclick="addType()">Add</button>
+                    </div>
+                    <div style="margin-bottom:10px; font-size:0.9rem; color:#777;">Existing Types for selected category:</div>
+                    <div class="tags-container" id="typeTags">
+                        <span style="color:#aaa;">Select a category above to view/edit types.</span>
+                    </div>
+                </div>
+
+                <!-- 3. SIZES -->
+                <div class="content-card">
+                    <div class="filter-section-title">3. Sizes</div>
+                    <div class="input-group">
+                        <input type="text" id="newSizeInput" class="form-control" placeholder="New Size (e.g. XXL or 42)">
+                        <button class="add-btn" onclick="addSize()">Add</button>
+                    </div>
+                    <div class="tags-container" id="sizeTags">
+                        <!-- JS populated -->
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- VIEW: DASHBOARD (Stats) -->
+            <div id="view-dashboard" class="admin-view">
+                <div class="page-header">
+                    <div class="page-title">
+                        <h2>Dashboard Overview</h2>
+                        <p>Real-time shop statistics.</p>
+                    </div>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-info"><h3 id="stat-total">0</h3><p>Total Products</p></div>
+                        <div class="stat-icon"><i class="fas fa-cubes" style="color:var(--gold)"></i></div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-info"><h3>Active</h3><p>System Status</p></div>
+                        <div class="stat-icon"><i class="fas fa-server" style="color:var(--success)"></i></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW: PROMOS -->
+            <div id="view-promos" class="admin-view">
+                <div class="page-header">
+                    <div class="page-title">
+                        <h2>Manage Banners</h2>
+                        <p>Edit promotional boxes on category pages.</p>
+                    </div>
+                </div>
+
+                <!-- MEN'S PROMO -->
+                <div class="content-card">
+                    <div class="card-header-icon">
+                        <i class="fas fa-male"></i>
+                        <span class="card-title-text">Men's Page Promos</span>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group"><label>Left Subtitle</label><input type="text" id="m1_sub" class="form-control"></div>
+                        <div class="form-group"><label>Left Title</label><input type="text" id="m1_title" class="form-control"></div>
+                        <div class="form-group"><label>Left BG Color/Img</label><input type="text" id="m1_bg" class="form-control"></div>
+                        <div class="form-group"><label>Left Image URL</label><input type="text" id="m1_img" class="form-control"></div>
+                        <div class="form-group"><label>Left Btn Text</label><input type="text" id="m1_btn" class="form-control"></div>
+                    </div>
+                    <hr style="border:0; border-top:1px solid #eee; margin: 20px 0;">
+                    <div class="form-grid">
+                        <div class="form-group"><label>Right Subtitle</label><input type="text" id="m2_sub" class="form-control"></div>
+                        <div class="form-group"><label>Right Title</label><input type="text" id="m2_title" class="form-control"></div>
+                        <div class="form-group"><label>Right BG Color/Img</label><input type="text" id="m2_bg" class="form-control"></div>
+                        <div class="form-group"><label>Right Image URL</label><input type="text" id="m2_img" class="form-control"></div>
+                        <div class="form-group"><label>Right Btn Text</label><input type="text" id="m2_btn" class="form-control"></div>
+                    </div>
+                </div>
+
+                <!-- WOMEN'S PROMO -->
+                <div class="content-card">
+                    <div class="card-header-icon">
+                        <i class="fas fa-female"></i>
+                        <span class="card-title-text">Women's Page Promos</span>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group"><label>Left Subtitle</label><input type="text" id="w1_sub" class="form-control"></div>
+                        <div class="form-group"><label>Left Title</label><input type="text" id="w1_title" class="form-control"></div>
+                        <div class="form-group"><label>Left BG Color/Img</label><input type="text" id="w1_bg" class="form-control"></div>
+                        <div class="form-group"><label>Left Image URL</label><input type="text" id="w1_img" class="form-control"></div>
+                        <div class="form-group"><label>Left Btn Text</label><input type="text" id="w1_btn" class="form-control"></div>
+                    </div>
+                    <hr style="border:0; border-top:1px solid #eee; margin: 20px 0;">
+                    <div class="form-grid">
+                        <div class="form-group"><label>Right Subtitle</label><input type="text" id="w2_sub" class="form-control"></div>
+                        <div class="form-group"><label>Right Title</label><input type="text" id="w2_title" class="form-control"></div>
+                        <div class="form-group"><label>Right BG Color/Img</label><input type="text" id="w2_bg" class="form-control"></div>
+                        <div class="form-group"><label>Right Image URL</label><input type="text" id="w2_img" class="form-control"></div>
+                        <div class="form-group"><label>Right Btn Text</label><input type="text" id="w2_btn" class="form-control"></div>
+                    </div>
+                </div>
+
+                <!-- FOOTWEAR PROMO (NEWLY ADDED) -->
+                <div class="content-card">
+                    <div class="card-header-icon">
+                        <i class="fas fa-shoe-prints"></i>
+                        <span class="card-title-text">Footwear Page Promos</span>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group"><label>Left Subtitle</label><input type="text" id="f1_sub" class="form-control"></div>
+                        <div class="form-group"><label>Left Title</label><input type="text" id="f1_title" class="form-control"></div>
+                        <div class="form-group"><label>Left BG Color/Img</label><input type="text" id="f1_bg" class="form-control"></div>
+                        <div class="form-group"><label>Left Image URL</label><input type="text" id="f1_img" class="form-control"></div>
+                        <div class="form-group"><label>Left Btn Text</label><input type="text" id="f1_btn" class="form-control"></div>
+                    </div>
+                    <hr style="border:0; border-top:1px solid #eee; margin: 20px 0;">
+                    <div class="form-grid">
+                        <div class="form-group"><label>Right Subtitle</label><input type="text" id="f2_sub" class="form-control"></div>
+                        <div class="form-group"><label>Right Title</label><input type="text" id="f2_title" class="form-control"></div>
+                        <div class="form-group"><label>Right BG Color/Img</label><input type="text" id="f2_bg" class="form-control"></div>
+                        <div class="form-group"><label>Right Image URL</label><input type="text" id="f2_img" class="form-control"></div>
+                        <div class="form-group"><label>Right Btn Text</label><input type="text" id="f2_btn" class="form-control"></div>
+                    </div>
+                </div>
+
+                <button class="save-btn" onclick="savePromos()">Update All Promos</button>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // ==========================================
+        // FIREBASE CONFIG 
+        // ==========================================
+        const firebaseConfig = {
+            apiKey: "AIzaSyCgvpBx3VP07uPfhioY3-4nDQMIxbZfbpE",
+            authDomain: "watchshop-b55b1.firebaseapp.com",
+            projectId: "watchshop-b55b1",
+            storageBucket: "watchshop-b55b1.firebasestorage.app",
+            messagingSenderId: "258542057518",
+            appId: "1:258542057518:web:ae3bfe538cf098c09ec7bf"
+        };
+
+        // Initialize
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+        const storage = firebase.storage();
+
+        // -- STATE VARIABLES --
+        let allProducts = [];
+        let uploadMode = 'file';
+        
+        // CONFIG DATA (Default fallback)
+        let configData = {
+            categories: ["Men's Wear", "Ladies' Wear", "Footwear", "Accessories"],
+            types: {
+                "Men's Wear": ["Shirts", "T-Shirts", "Jeans", "Jackets"],
+                "Ladies' Wear": ["Dresses", "Tops", "Skirts"],
+                "Footwear": ["Sneakers", "Formal", "Sandals"],
+                "Accessories": ["Watches", "Belts", "Wallets"]
+            },
+            sizes: ["XS", "S", "M", "L", "XL", "XXL", "6", "7", "8", "9", "10", "Free Size"]
+        };
+
+        // -- NAVIGATION LOGIC --
+        function switchView(viewName) {
+            document.querySelectorAll('.admin-view').forEach(el => el.classList.remove('active'));
+            document.getElementById('view-' + viewName).classList.add('active');
+            
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+        }
+
+        // -- AUTH LOGIC --
+        auth.onAuthStateChanged(user => {
+            if (user) {
+                document.getElementById('login-view').style.display = 'none';
+                document.getElementById('dashboard-view').style.display = 'flex'; 
+                
+                // LOAD DATA
+                loadAttributes(); // Load filters first
+                fetchInventory(); 
+                loadCurrentPromos(); 
+            } else {
+                document.getElementById('login-view').style.display = 'flex';
+                document.getElementById('dashboard-view').style.display = 'none';
+            }
+        });
+
+        function login() {
+            const email = document.getElementById('adminEmail').value;
+            const pass = document.getElementById('adminPass').value;
+            auth.signInWithEmailAndPassword(email, pass).catch(e => document.getElementById('login-error').innerText = e.message);
+        }
+        function logout() { auth.signOut(); }
+
+        // ==========================================
+        //  MANAGE FILTERS (DB Logic)
+        // ==========================================
+        
+        async function loadAttributes() {
+            try {
+                const docSnap = await db.collection("settings").doc("attributes").get();
+                if(docSnap.exists) {
+                    configData = docSnap.data();
+                } else {
+                    await db.collection("settings").doc("attributes").set(configData);
+                }
+                renderManageFiltersUI();
+                populateAddProductForm();
+                updateInventoryTabs();
+            } catch(e) { console.error("Error loading attributes:", e); }
+        }
+
+        async function saveAttributes() {
+            try {
+                await db.collection("settings").doc("attributes").set(configData);
+                renderManageFiltersUI();
+                populateAddProductForm();
+                updateInventoryTabs();
+            } catch(e) { alert("Error saving filters: " + e.message); }
+        }
+
+        function renderManageFiltersUI() {
+            // Categories
+            const catContainer = document.getElementById('categoryTags');
+            catContainer.innerHTML = '';
+            configData.categories.forEach(cat => {
+                catContainer.innerHTML += `
+                    <div class="tag-pill">${cat} <span class="tag-delete" onclick="deleteCategory('${cat}')">&times;</span></div>
+                `;
+            });
+
+            // Target Category Select (for types)
+            const targetSelect = document.getElementById('targetCategorySelect');
+            const currentVal = targetSelect.value;
+            targetSelect.innerHTML = '<option value="">Select Category...</option>';
+            configData.categories.forEach(cat => {
+                targetSelect.innerHTML += `<option value="${cat}">${cat}</option>`;
+            });
+            targetSelect.value = currentVal;
+
+            renderTypeTags();
+
+            // Sizes
+            const sizeContainer = document.getElementById('sizeTags');
+            sizeContainer.innerHTML = '';
+            configData.sizes.forEach(size => {
+                sizeContainer.innerHTML += `
+                    <div class="tag-pill">${size} <span class="tag-delete" onclick="deleteSize('${size}')">&times;</span></div>
+                `;
+            });
+        }
+
+        document.getElementById('targetCategorySelect').addEventListener('change', renderTypeTags);
+
+        function renderTypeTags() {
+            const selectedCat = document.getElementById('targetCategorySelect').value;
+            const container = document.getElementById('typeTags');
+            container.innerHTML = '';
+
+            if(!selectedCat) {
+                container.innerHTML = '<span style="color:#aaa;">Select a category above to view/edit types.</span>';
+                return;
+            }
+
+            const types = configData.types[selectedCat] || [];
+            if(types.length === 0) {
+                 container.innerHTML = '<span style="color:#aaa;">No sub-types yet. Add one!</span>';
+            } else {
+                types.forEach(t => {
+                    container.innerHTML += `
+                        <div class="tag-pill">${t} <span class="tag-delete" onclick="deleteType('${selectedCat}', '${t}')">&times;</span></div>
+                    `;
+                });
+            }
+        }
+
+        function addCategory() {
+            const val = document.getElementById('newCategoryInput').value.trim();
+            if(val && !configData.categories.includes(val)) {
+                configData.categories.push(val);
+                if(!configData.types[val]) configData.types[val] = []; 
+                document.getElementById('newCategoryInput').value = '';
+                saveAttributes();
+            }
+        }
+        function deleteCategory(val) {
+            if(confirm("Delete category: " + val + "?")) {
+                configData.categories = configData.categories.filter(c => c !== val);
+                delete configData.types[val]; 
+                saveAttributes();
+            }
+        }
+
+        function addType() {
+            const cat = document.getElementById('targetCategorySelect').value;
+            const val = document.getElementById('newTypeInput').value.trim();
+            if(!cat) return alert("Select a category first");
+            
+            if(val) {
+                if(!configData.types[cat]) configData.types[cat] = [];
+                if(!configData.types[cat].includes(val)) {
+                    configData.types[cat].push(val);
+                    document.getElementById('newTypeInput').value = '';
+                    saveAttributes();
+                }
+            }
+        }
+        function deleteType(cat, val) {
+            if(configData.types[cat]) {
+                configData.types[cat] = configData.types[cat].filter(t => t !== val);
+                saveAttributes();
+            }
+        }
+
+        function addSize() {
+            const val = document.getElementById('newSizeInput').value.trim();
+            if(val && !configData.sizes.includes(val)) {
+                configData.sizes.push(val);
+                document.getElementById('newSizeInput').value = '';
+                saveAttributes();
+            }
+        }
+        function deleteSize(val) {
+            configData.sizes = configData.sizes.filter(s => s !== val);
+            saveAttributes();
+        }
+
+
+        // ==========================================
+        //  ADD PRODUCT FORM DYNAMIC POPULATION
+        // ==========================================
+        
+        function populateAddProductForm() {
+            const pCat = document.getElementById('pCategory');
+            pCat.innerHTML = '<option value="">Select Category...</option>';
+            configData.categories.forEach(cat => {
+                pCat.innerHTML += `<option value="${cat}">${cat}</option>`;
+            });
+
+            const sGrid = document.getElementById('dynamicSizeGrid');
+            sGrid.innerHTML = '';
+            configData.sizes.forEach(size => {
+                sGrid.innerHTML += `
+                    <label class="size-tag"><input type="checkbox" name="size_opt" value="${size}"><span>${size}</span></label>
+                `;
+            });
+        }
+
+        window.populateTypeDropdown = function() {
+            const cat = document.getElementById('pCategory').value;
+            const pType = document.getElementById('pType');
+            pType.innerHTML = '<option value="">Select Type...</option>';
+
+            if(cat && configData.types[cat]) {
+                configData.types[cat].forEach(t => {
+                    pType.innerHTML += `<option value="${t}">${t}</option>`;
+                });
+            } else {
+                pType.innerHTML = '<option value="">No types found for category</option>';
+            }
+        }
+        
+        function updateInventoryTabs() {
+            const tabs = document.getElementById('inventoryTabs');
+            tabs.innerHTML = '<button class="filter-btn active" onclick="filterList(\'all\', this)">All Items</button>';
+            configData.categories.forEach(cat => {
+                const safeCat = cat.replace(/'/g, "\\'");
+                tabs.innerHTML += `<button class="filter-btn" onclick="filterList('${safeCat}', this)">${cat}</button>`;
+            });
+        }
+
+
+        // ==========================================
+        //  STANDARD CRUD
+        // ==========================================
+
+        function setMode(mode) {
+            uploadMode = mode;
+            if(mode === 'file') {
+                document.getElementById('file-area').style.display='block';
+                document.getElementById('url-area').style.display='none';
+                document.getElementById('tab-file').classList.add('active');
+                document.getElementById('tab-url').classList.remove('active');
+            } else {
+                document.getElementById('file-area').style.display='none';
+                document.getElementById('url-area').style.display='block';
+                document.getElementById('tab-file').classList.remove('active');
+                document.getElementById('tab-url').classList.add('active');
+            }
+        }
+
+        function convertDriveLink(url) {
+            if (url.includes('drive.google.com') && (url.includes('/file/d/') || url.includes('id='))) {
+                let id = '';
+                if(url.includes('/file/d/')) {
+                    id = url.split('/file/d/')[1].split('/')[0];
+                } else if(url.includes('id=')) {
+                    id = url.split('id=')[1].split('&')[0];
+                }
+                return `https://drive.google.com/uc?export=view&id=${id}`;
+            }
+            return url;
+        }
+
+        async function fetchInventory() {
+            const listContainer = document.getElementById('inventoryList');
+            try {
+                const snapshot = await db.collection("products").orderBy("createdAt", "desc").get();
+                allProducts = [];
+                let total = 0;
+
+                snapshot.forEach(doc => {
+                    const p = doc.data();
+                    p.id = doc.id; 
+                    allProducts.push(p);
+                    total++;
+                });
+
+                document.getElementById('stat-total').innerText = total;
+                renderList(allProducts);
+
+            } catch (error) {
+                console.error(error);
+                listContainer.innerHTML = "<p>Error loading data.</p>";
+            }
+        }
+
+        function renderList(products) {
+            const container = document.getElementById('inventoryList');
+            container.innerHTML = "";
+
+            if(products.length === 0) {
+                container.innerHTML = "<p style='text-align:center; color:#999; padding:20px;'>No products found.</p>";
+                return;
+            }
+
+            products.forEach(p => {
+                let imgDisplay = p.image && p.image.startsWith('http') ? p.image : `images/${p.image}`;
+                let starClass = p.featured ? 'active' : '';
+
+                const html = `
+                    <div class="p-item">
+                        <div class="p-left">
+                            <img src="${imgDisplay}" class="p-img" onerror="this.src='https://via.placeholder.com/60'">
+                            <div class="p-info">
+                                <h4>${p.name}</h4>
+                                <small>${p.category} | ${p.type || '-'} | ₹${p.price}</small>
+                            </div>
+                        </div>
+                        <div class="p-actions">
+                            <button class="btn-icon btn-star ${starClass}" onclick="toggleFeatured('${p.id}', ${p.featured})">
+                                <i class="fas fa-star"></i>
+                            </button>
+                            <button class="btn-icon btn-edit" title="Edit" onclick="editProduct('${p.id}')">
+                                <i class="fas fa-pencil-alt"></i>
+                            </button>
+                            <button class="btn-icon btn-delete" title="Delete" onclick="deleteProduct('${p.id}')">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += html;
+            });
+        }
+
+        window.filterList = function(category, btnElement) {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btnElement.classList.add('active');
+
+            if(category === 'all') {
+                renderList(allProducts);
+            } else {
+                const filtered = allProducts.filter(p => p.category === category);
+                renderList(filtered);
+            }
+        }
+
+        function resetForm() {
+            document.getElementById('editProductId').value = '';
+            document.getElementById('pCategory').value = "";
+            document.getElementById('pType').innerHTML = '<option value="">Select Category First...</option>';
+            document.getElementById('pName').value = '';
+            document.getElementById('pPrice').value = '';
+            document.getElementById('pBrand').value = '';
+            document.getElementById('pDesc').value = '';
+            document.getElementById('pUrl').value = '';
+            document.getElementById('pFile').value = '';
+            document.getElementById('pExtraImages').value = '';
+            document.getElementById('pFeatured').checked = false;
+            
+            document.querySelectorAll('input[name="size_opt"]').forEach(c => c.checked = false);
+            
+            document.getElementById('submitBtn').innerHTML = "Save Catalogue";
+            document.getElementById('formTitle').innerHTML = "Add Catalogue via Link";
+            setMode('file');
+        }
+
+        window.editProduct = function(id) {
+            const product = allProducts.find(p => p.id === id);
+            if (!product) return;
+
+            switchView('products');
+            
+            document.getElementById('formTitle').innerHTML = "Edit Catalogue";
+            document.getElementById('submitBtn').innerHTML = "Update Catalogue";
+            
+            document.getElementById('editProductId').value = product.id;
+            
+            document.getElementById('pCategory').value = product.category;
+            
+            populateTypeDropdown(); 
+            document.getElementById('pType').value = product.type || '';
+            
+            document.getElementById('pName').value = product.name;
+            document.getElementById('pPrice').value = product.price;
+            document.getElementById('pBrand').value = product.brand || '';
+            document.getElementById('pDesc').value = product.description || '';
+            
+            setMode('url');
+            document.getElementById('pUrl').value = product.image;
+            
+            if (product.carouselImages && Array.isArray(product.carouselImages)) {
+                document.getElementById('pExtraImages').value = product.carouselImages.join('\n');
+            } else {
+                document.getElementById('pExtraImages').value = '';
+            }
+
+            document.getElementById('pFeatured').checked = product.featured;
+
+            document.querySelectorAll('input[name="size_opt"]').forEach(checkbox => {
+                checkbox.checked = false;
+                if (product.sizes && product.sizes.includes(checkbox.value)) {
+                    checkbox.checked = true;
+                }
+            });
+
+            document.querySelector('.content-card').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        async function saveProduct() {
+            const btn = document.getElementById('submitBtn');
+            const editId = document.getElementById('editProductId').value;
+            
+            const name = document.getElementById('pName').value;
+            const price = Number(document.getElementById('pPrice').value);
+            const brand = document.getElementById('pBrand').value;
+            const category = document.getElementById('pCategory').value;
+            const type = document.getElementById('pType').value;
+            const desc = document.getElementById('pDesc').value;
+            const featured = document.getElementById('pFeatured').checked;
+            
+            let selectedSizes = [];
+            document.querySelectorAll('input[name="size_opt"]:checked').forEach(cb => selectedSizes.push(cb.value));
+
+            let extraImagesRaw = document.getElementById('pExtraImages').value.split('\n');
+            let carouselImages = extraImagesRaw.map(url => convertDriveLink(url.trim())).filter(url => url.length > 0);
+
+            if(!name || !price || !category) { alert("Please enter Title, Category and Price"); return; }
+
+            btn.disabled = true;
+            btn.innerHTML = "Processing...";
+            let imageUrl = "";
+
+            try {
+                if(uploadMode === 'file' && document.getElementById('pFile').files.length > 0) {
+                    const file = document.getElementById('pFile').files[0];
+                    imageUrl = await uploadImage(file);
+                } else {
+                    let rawUrl = document.getElementById('pUrl').value;
+                    imageUrl = convertDriveLink(rawUrl);
+                    if (!imageUrl && editId) {
+                        const existingP = allProducts.find(p => p.id === editId);
+                        imageUrl = existingP.image; 
+                    }
+                }
+
+                if (!imageUrl) throw new Error("Cover Image is required.");
+
+                const productData = {
+                    name, price, brand, category, type, description: desc,
+                    image: imageUrl, featured, sizes: selectedSizes, carouselImages,
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                };
+
+                if (editId) {
+                    await db.collection("products").doc(editId).update(productData);
+                    alert("Catalogue Updated!");
+                } else {
+                    productData.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+                    await db.collection("products").add(productData);
+                    alert("Catalogue Added!");
+                }
+
+                resetForm();
+                fetchInventory(); 
+
+            } catch (e) {
+                alert("Error: " + e.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = editId ? "Update Catalogue" : "Save Catalogue";
+            }
+        }
+
+        function uploadImage(file) {
+            return new Promise((resolve, reject) => {
+                const ref = storage.ref('products/' + Date.now() + "_" + file.name);
+                const task = ref.put(file);
+                document.getElementById('progress-container').style.display = 'block';
+                task.on('state_changed', 
+                    (snap) => {
+                        const pct = (snap.bytesTransferred / snap.totalBytes) * 100;
+                        document.getElementById('progress-bar').style.width = pct + "%";
+                    },
+                    (err) => reject(err),
+                    () => task.snapshot.ref.getDownloadURL().then(resolve)
+                );
+            });
+        }
+
+        async function loadCurrentPromos() {
+            // Updated to load footwear_box as well
+            const map = { 
+                'men_box1': 'm1', 'men_box2': 'm2',
+                'women_box1': 'w1', 'women_box2': 'w2',
+                'footwear_box1': 'f1', 'footwear_box2': 'f2'
+            };
+            try {
+                for (const [boxId, prefix] of Object.entries(map)) {
+                    const doc = await db.collection("promos").doc(boxId).get();
+                    if (doc.exists) {
+                        const d = doc.data();
+                        document.getElementById(prefix + '_sub').value = d.subtitle || '';
+                        document.getElementById(prefix + '_title').value = d.title || '';
+                        document.getElementById(prefix + '_bg').value = d.bg || ''; 
+                        document.getElementById(prefix + '_img').value = d.img || '';
+                        document.getElementById(prefix + '_btn').value = d.btnText || '';
+                    }
+                }
+            } catch(e) { console.log(e); }
+        }
+
+        async function savePromos() {
+            // Men
+            const m1 = {
+                subtitle: document.getElementById('m1_sub').value,
+                title: document.getElementById('m1_title').value,
+                bg: document.getElementById('m1_bg').value,
+                img: document.getElementById('m1_img').value,
+                btnText: document.getElementById('m1_btn').value
+            };
+            const m2 = {
+                subtitle: document.getElementById('m2_sub').value,
+                title: document.getElementById('m2_title').value,
+                bg: document.getElementById('m2_bg').value,
+                img: document.getElementById('m2_img').value,
+                btnText: document.getElementById('m2_btn').value
+            };
+            // Women
+            const w1 = {
+                subtitle: document.getElementById('w1_sub').value,
+                title: document.getElementById('w1_title').value,
+                bg: document.getElementById('w1_bg').value,
+                img: document.getElementById('w1_img').value,
+                btnText: document.getElementById('w1_btn').value
+            };
+            const w2 = {
+                subtitle: document.getElementById('w2_sub').value,
+                title: document.getElementById('w2_title').value,
+                bg: document.getElementById('w2_bg').value,
+                img: document.getElementById('w2_img').value,
+                btnText: document.getElementById('w2_btn').value
+            };
+            // Footwear
+            const f1 = {
+                subtitle: document.getElementById('f1_sub').value,
+                title: document.getElementById('f1_title').value,
+                bg: document.getElementById('f1_bg').value,
+                img: document.getElementById('f1_img').value,
+                btnText: document.getElementById('f1_btn').value
+            };
+            const f2 = {
+                subtitle: document.getElementById('f2_sub').value,
+                title: document.getElementById('f2_title').value,
+                bg: document.getElementById('f2_bg').value,
+                img: document.getElementById('f2_img').value,
+                btnText: document.getElementById('f2_btn').value
+            };
+
+            try {
+                await db.collection("promos").doc("men_box1").set(m1);
+                await db.collection("promos").doc("men_box2").set(m2);
+                await db.collection("promos").doc("women_box1").set(w1);
+                await db.collection("promos").doc("women_box2").set(w2);
+                await db.collection("promos").doc("footwear_box1").set(f1);
+                await db.collection("promos").doc("footwear_box2").set(f2);
+                alert("Promos Updated!");
+            } catch(e) { alert(e.message); }
+        }
+
+        function toggleFeatured(id, currentStatus) {
+            db.collection("products").doc(id).update({ featured: !currentStatus }).then(() => fetchInventory());
+        }
+
+        function deleteProduct(id) {
+            if(confirm("Are you sure? This cannot be undone.")) {
+                db.collection("products").doc(id).delete().then(() => {
+                    fetchInventory(); 
+                });
+            }
+        }
+    </script>
+</body>
+</html>

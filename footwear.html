@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Footwear Collection - LuxeAttire</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <style>
+        /* --- VARIABLES & THEME --- */
+        :root {
+            /* Light Theme Defaults */
+            --primary-dark: #222222;
+            --text-gray: #666666;
+            --text-light: #999999;
+            --border-color: #e5e5e5;
+            
+            --bg-body: #ffffff;
+            --bg-component: #ffffff;
+            --bg-contrast: #fbfbfb;
+            --bg-highlight: #f4f6f8; /* Cool gray for footwear section */
+            --bg-hover: #f9f9f9;
+            --bg-card: #ffffff;
+            
+            --gold-accent: #d4af37;
+            --whatsapp-green: #25D366;
+            --shadow: rgba(0,0,0,0.05);
+        }
+
+        /* DARK MODE OVERRIDES */
+        [data-theme="dark"] {
+            --primary-dark: #ffffff;
+            --text-gray: #b0b0b0;
+            --text-light: #777777;
+            --border-color: #333333;
+            
+            --bg-body: #121212;
+            --bg-component: #1e1e1e;
+            --bg-contrast: #181818;
+            --bg-highlight: #1a1a1a;
+            --bg-hover: #2a2a2a;
+            --bg-card: #1e1e1e;
+            
+            --shadow: rgba(0,0,0,0.5);
+        }
+
+        /* Dark mode logo inversion for brand row */
+        [data-theme="dark"] .brands-row img {
+            filter: grayscale(100%) invert(1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body { 
+            font-family: 'Open Sans', sans-serif; 
+            color: var(--text-gray); 
+            overflow-x: hidden; 
+            background: var(--bg-body);
+            transition: background 0.3s, color 0.3s;
+        }
+
+        a { text-decoration: none; color: inherit; transition: 0.2s; }
+        ul { list-style: none; }
+        img { max-width: 100%; display: block; }
+        button { font-family: inherit; }
+
+        /* --- HEADER STYLES --- */
+        .header-top { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            padding: 20px 40px; 
+            border-bottom: 1px solid var(--border-color);
+            background: var(--bg-component);
+            transition: background 0.3s;
+        }
+        .logo { display: flex; align-items: center; gap: 10px; }
+        .logo i { font-size: 2.5rem; color: var(--primary-dark); }
+        .logo-text h1 { font-family: 'Oswald', sans-serif; font-size: 2.5rem; color: var(--primary-dark); line-height: 1; font-weight: 400; }
+        .logo-text span { font-size: 0.7rem; color: var(--text-light); letter-spacing: 1px; text-transform: uppercase; }
+        .user-actions { text-align: right; font-size: 0.8rem; color: var(--text-gray); }
+        
+        .cart-box { 
+            margin-top: 10px; 
+            display: inline-flex; 
+            align-items: center; 
+            background: var(--bg-contrast); 
+            border: 1px solid var(--border-color); 
+            cursor: pointer;
+            vertical-align: middle;
+            border-radius: 4px;
+        }
+        .cart-icon { background: #333; color: #fff; padding: 10px 12px; font-size: 1.2rem; border-radius: 4px 0 0 4px; }
+        .cart-text { padding: 0 15px; font-weight: 600; color: var(--text-gray); }
+
+        /* --- DARK MODE BUTTON --- */
+        .theme-btn {
+            margin-top: 10px;
+            margin-left: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-contrast);
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+            width: 42px; 
+            height: 42px; 
+            color: var(--primary-dark);
+            font-size: 1.1rem;
+            transition: 0.3s;
+            vertical-align: middle;
+            border-radius: 4px;
+        }
+        .theme-btn:hover {
+            background: var(--bg-hover);
+            color: var(--gold-accent);
+        }
+
+        .main-nav { 
+            border-bottom: 1px solid var(--border-color); 
+            width: 100%; 
+            background: var(--bg-component); 
+            position: sticky; 
+            top: 0; 
+            z-index: 1000; 
+            box-shadow: 0 2px 10px var(--shadow);
+            transition: background 0.3s;
+        }
+        
+        .nav-list { display: flex; justify-content: center; width: 100%; }
+        .nav-list li { border-right: 1px solid var(--border-color); flex-grow: 1; text-align: center; max-width: 200px; }
+        .nav-list li:first-child { border-left: 1px solid var(--border-color); }
+        .nav-list a { display: block; padding: 18px 0; font-size: 0.9rem; text-transform: uppercase; font-weight: 600; color: var(--text-gray); letter-spacing: 0.5px; }
+        
+        .nav-active { 
+            color: var(--primary-dark) !important; 
+            font-weight: 700 !important; 
+            background-color: var(--bg-contrast); 
+            border-bottom: 3px solid var(--gold-accent); 
+        }
+        .nav-shop-link { 
+            color: var(--primary-dark) !important; 
+            font-weight: 700 !important; 
+        }
+        .nav-list a:hover { background: var(--bg-hover); color: var(--primary-dark); }
+
+        /* --- DYNAMIC PROMO GRID --- */
+        .promo-grid { 
+            display: grid; 
+            grid-template-columns: 1fr 1fr; 
+            gap: 30px; 
+            max-width: 1200px; 
+            margin: 40px auto; 
+            padding: 0 20px; 
+        }
+        .promo-box { 
+            position: relative; 
+            height: 250px; 
+            overflow: hidden; 
+            background-color: #000; 
+            background-size: cover; 
+            background-position: center;
+            display: flex; 
+            align-items: center; 
+            border-radius: 8px; 
+            transition: 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .promo-content { 
+            position: relative; 
+            z-index: 2; 
+            padding-left: 40px; 
+            color: #fff; 
+            width: 65%; 
+        }
+        .promo-content h3 { font-family: 'Oswald'; font-size: 2.2rem; margin-bottom: 10px; color:#fff; line-height: 1.1; }
+        .promo-content p { color: #eee; font-size:0.9rem; margin-bottom:15px; text-transform: uppercase; letter-spacing: 1px; }
+        .promo-btn { 
+            display: inline-block;
+            border: 1px solid var(--gold-accent); 
+            color: var(--gold-accent); 
+            background: rgba(0,0,0,0.6);
+            padding: 8px 20px; 
+            font-size: 0.8rem; 
+            text-transform: uppercase; 
+            font-weight: 600;
+            transition: 0.3s;
+            border-radius: 4px;
+        }
+        .promo-btn:hover { background: var(--gold-accent); color: #fff; }
+        
+        /* The Shoe/Product Image on Right */
+        .promo-img { 
+            position: absolute; 
+            right: -10px; 
+            top: 50%; 
+            transform: translateY(-50%) rotate(-15deg);
+            height: 90%; 
+            width: auto;
+            object-fit: contain; 
+            filter: drop-shadow(0 10px 20px rgba(0,0,0,0.5)); 
+            transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .promo-box:hover .promo-img { transform: translateY(-50%) scale(1.1) rotate(0deg); right: 10px; }
+
+        /* --- PRODUCTS SECTION --- */
+        .featured-wrapper { max-width: 1200px; margin: 50px auto; padding: 0 20px; }
+        .section-title { font-family: 'Oswald'; font-size: 1.8rem; color: var(--primary-dark); border-bottom: 3px solid var(--gold-accent); display: inline-block; margin-bottom: 30px; }
+        
+        .product-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+        
+        .clean-card { 
+            text-align: center; 
+            padding: 20px; 
+            border: 1px solid transparent; 
+            transition: 0.3s; 
+            position: relative; 
+            background: var(--bg-card);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .clean-card:hover { border-color: var(--border-color); box-shadow: 0 10px 25px var(--shadow); transform: translateY(-5px); }
+        
+        .clean-img { height: 200px; margin-bottom: 15px; display: flex; align-items: center; justify-content: center; background: var(--bg-contrast); border-radius: 4px; }
+        .clean-img img { max-height: 100%; max-width: 100%; object-fit: contain; transition: 0.3s; mix-blend-mode: multiply; }
+        [data-theme="dark"] .clean-img img { mix-blend-mode: normal; }
+        .clean-card:hover .clean-img img { transform: scale(1.08); }
+        
+        .clean-title { font-size: 0.95rem; color: var(--text-gray); margin-bottom: 5px; font-weight: 600; }
+        .clean-cat { font-size: 0.75rem; color: var(--text-light); display: block; margin-bottom: 8px; text-transform: uppercase; }
+        .clean-price { font-weight: 700; color: var(--gold-accent); margin-bottom: 15px; display:block; font-size: 1.1rem; }
+        
+        .card-actions { display: flex; gap: 8px; justify-content: center; opacity: 0; transition: 0.3s; transform: translateY(10px); }
+        .clean-card:hover .card-actions { opacity: 1; transform: translateY(0); }
+        
+        .c-btn { width: 35px; height: 35px; border: none; color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; border-radius: 4px; transition: 0.2s; }
+        .c-cart { background: var(--primary-dark); } .c-cart:hover { background: var(--gold-accent); }
+        .c-wp { background: var(--whatsapp-green); } .c-wp:hover { background: #1ebc57; }
+
+        /* --- SPLIT SECTION --- */
+        .split-section { display: grid; grid-template-columns: 1fr 1fr; margin-top: 60px; }
+        .split-left { 
+            background: var(--bg-highlight); 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: center; 
+            align-items: center; 
+            padding: 60px; 
+            text-align: center; 
+            transition: background 0.3s;
+        }
+        .split-right { height: 500px; }
+        .split-right img { width: 100%; height: 100%; object-fit: cover; }
+        
+        .collection-watch { max-width: 250px; margin-bottom: 25px; filter: drop-shadow(0 15px 15px rgba(0,0,0,0.2)); transition: 0.3s; }
+        .split-left:hover .collection-watch { transform: scale(1.05) rotate(-5deg); }
+        
+        .split-left h2 { font-family: 'Oswald'; font-size: 3rem; color: var(--primary-dark); margin-bottom: 15px; text-transform: uppercase; line-height: 1; }
+        .split-left p { max-width: 400px; font-size: 1rem; line-height: 1.6; margin-bottom: 30px; color: var(--text-gray); }
+        .main-btn { background: var(--gold-accent); color: #fff; padding: 14px 35px; border-radius: 30px; font-weight: 700; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; box-shadow: 0 5px 15px rgba(212, 175, 55, 0.3); transition: 0.3s; }
+        .main-btn:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(212, 175, 55, 0.5); }
+
+        .brands-row { border-top: 1px solid var(--border-color); padding: 50px 0; text-align: center; opacity: 0.6; }
+        .brands-row img { display: inline-block; margin: 0 30px; height: 35px; filter: grayscale(100%); transition: 0.3s; }
+        .brands-row img:hover { filter: grayscale(0%); opacity: 1; }
+
+        /* --- FOOTER & MEDIA QUERIES --- */
+        footer { 
+            background: var(--bg-contrast); 
+            padding: 60px 40px 20px; 
+            font-size: 0.9rem; 
+            border-top: 1px solid var(--border-color); 
+            margin-top: 50px; 
+            transition: background 0.3s;
+        }
+        .footer-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 40px; padding-bottom: 40px; border-bottom: 1px solid var(--border-color); }
+        .footer-col h4 { font-family: 'Oswald'; text-transform: uppercase; color: var(--primary-dark); margin-bottom: 25px; font-weight: 400; font-size: 1.2rem; }
+        .footer-col ul li { margin-bottom: 12px; }
+        .footer-col ul li a { color: var(--text-gray); }
+        .footer-col ul li a:hover { color: var(--primary-dark); }
+        .copyright { text-align: center; padding-top: 20px; color: var(--text-light); font-size: 0.8rem; }
+
+        /* ANIMATION */
+        .fade-in-up { opacity: 0; transform: translateY(30px); transition: opacity 0.8s ease-out, transform 0.8s ease-out; }
+        .fade-in-up.visible { opacity: 1; transform: translateY(0); }
+
+        @media(max-width: 900px) {
+            .nav-list { flex-wrap: wrap; }
+            .nav-list li { max-width: none; width: 33.33%; border-bottom: 1px solid var(--border-color); }
+            .product-grid-4 { grid-template-columns: repeat(2, 1fr); }
+            .split-section { grid-template-columns: 1fr; }
+            .promo-grid { grid-template-columns: 1fr; }
+            .header-top { flex-direction: column; gap: 15px; padding: 20px; }
+            .card-actions { opacity: 1; transform: translateY(0); }
+            .footer-grid { grid-template-columns: 1fr; text-align: center; }
+            .split-left { padding: 40px 20px; }
+            .split-right { height: 300px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-top fade-in-up">
+            <div class="logo">
+                <a href="index.html" style="display:flex; align-items:center; gap:10px; text-decoration:none;">
+                    <i class="fas fa-tshirt"></i>
+                    <div class="logo-text"><h1>LuxeAttire</h1><span>Premium Fashion Store</span></div>
+                </a>
+            </div>
+            <div class="user-actions">
+                <div class="top-links">Currency: <span>INR (₹)</span> | Welcome, <span>Guest</span></div>
+                <a href="#" class="cart-box" style="text-decoration:none; cursor:pointer;" onclick="alert('Wishlist page under construction')">
+                    <div class="cart-icon"><i class="fas fa-heart"></i></div>
+                    <div class="cart-text" id="cart-display">WISHLIST: 0</div>
+                </a>
+
+                <!-- DARK MODE BUTTON -->
+                <button class="theme-btn" id="themeToggle" title="Toggle Dark Mode">
+                    <i class="fas fa-moon"></i>
+                </button>
+            </div>
+        </div>
+        <nav class="main-nav fade-in-up">
+            <ul class="nav-list">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="shop.html" class="nav-shop-link">New Arrivals</a></li>
+                <li><a href="men.html">Men's Wear</a></li>
+                <li><a href="women.html">Ladies' Wear</a></li>
+                <li><a href="footwear.html" class="nav-active">Footwear</a></li>
+                <li><a href="contact.html">Contact</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- DYNAMIC PROMO GRID -->
+    <div class="promo-grid fade-in-up" id="promo-container">
+        <!-- Defaults (will be overwritten if data exists) -->
+        <div class="promo-box" style="background: #222;">
+            <div class="promo-content"><p>Comfort</p><h3>Loading...</h3></div>
+        </div>
+        <div class="promo-box" style="background: #444;">
+            <div class="promo-content"><p>Style</p><h3>Loading...</h3></div>
+        </div>
+    </div>
+
+    <div class="featured-wrapper">
+        <h3 class="section-title fade-in-up">Trending Footwear</h3>
+        
+        <!-- DYNAMIC PRODUCT GRID -->
+        <div class="product-grid-4" id="footwear-products-container">
+            <div style="padding:40px; text-align:center; width:100%; grid-column: 1/-1;">
+                <i class="fas fa-spinner fa-spin" style="font-size:2rem;"></i><br>Loading Footwear...
+            </div>
+        </div>
+    </div>
+
+    <div class="split-section fade-in-up">
+        <div class="split-left">
+            <img src="https://purepng.com/public/uploads/large/purepng.com-men-shoesmen-shoesfootwearmensblack-142152636220739q2e.png" class="collection-watch" alt="Featured Shoe">
+            <h2>Step In Style</h2>
+            <p>Explore our premium collection of formal shoes, sneakers, and casual wear designed for ultimate comfort and durability.</p>
+            <a href="shop.html" class="main-btn">Shop Footwear</a>
+        </div>
+        <div class="split-right">
+            <img src="https://images.unsplash.com/photo-1549298916-b41d501d3772?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Footwear Collection">
+        </div>
+    </div>
+
+    <div class="brands-row fade-in-up">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a6/Logo_NIKE.svg/1200px-Logo_NIKE.svg.png" alt="Nike">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/Adidas_Logo.svg/1200px-Adidas_Logo.svg.png" alt="Adidas">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/30/Converse_logo.svg/1200px-Converse_logo.svg.png" alt="Converse">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/Puma_Logo.svg/1200px-Puma_Logo.svg.png" alt="Puma">
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="fade-in-up">
+        <div class="footer-grid">
+            <div class="footer-col">
+                <h4>Categories</h4>
+                <ul>
+                    <li><a href="#">Sneakers</a></li>
+                    <li><a href="#">Formal Shoes</a></li>
+                    <li><a href="#">Sandals</a></li>
+                    <li><a href="#">Boots</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>My Account</h4>
+                <ul>
+                    <li><a href="#">My Orders</a></li>
+                    <li><a href="#">Wishlist</a></li>
+                    <li><a href="#">Addresses</a></li>
+                    <li><a href="#">Account Info</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Follow Us</h4>
+                <div class="social-icons" style="color:var(--text-gray);">
+                    <i class="fab fa-instagram" style="margin-right:10px;"></i> Instagram<br><br>
+                    <i class="fab fa-facebook-square" style="margin-right:10px;"></i> Facebook
+                </div>
+            </div>
+            <div class="footer-col">
+                <h4>Contact</h4>
+                <p style="color:var(--text-gray);">45 Fashion Avenue<br>New York, NY<br>+1 234 567 890</p>
+            </div>
+        </div>
+        <div class="copyright">
+            &copy; 2025 LuxeAttire™ - Premium Fashion Store
+        </div>
+    </footer>
+
+    <!-- GLOBAL CART & UI SCRIPT -->
+    <script>
+        // --- 1. ANIMATION ---
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('visible'); observer.unobserve(entry.target); } });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.fade-in-up').forEach(el => observer.observe(el));
+
+        // --- 2. DARK MODE LOGIC ---
+        const themeToggleBtn = document.getElementById('themeToggle');
+        const themeIcon = themeToggleBtn.querySelector('i');
+
+        function loadTheme() {
+            const savedTheme = localStorage.getItem('siteTheme');
+            if (savedTheme === 'dark') {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                themeIcon.classList.remove('fa-moon');
+                themeIcon.classList.add('fa-sun');
+            } else {
+                document.documentElement.removeAttribute('data-theme');
+                themeIcon.classList.remove('fa-sun');
+                themeIcon.classList.add('fa-moon');
+            }
+        }
+
+        themeToggleBtn.addEventListener('click', () => {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            if (currentTheme === 'dark') {
+                document.documentElement.removeAttribute('data-theme');
+                localStorage.setItem('siteTheme', 'light');
+                themeIcon.classList.remove('fa-sun');
+                themeIcon.classList.add('fa-moon');
+            } else {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                localStorage.setItem('siteTheme', 'dark');
+                themeIcon.classList.remove('fa-moon');
+                themeIcon.classList.add('fa-sun');
+            }
+        });
+        loadTheme();
+
+        // --- 3. WISHLIST CART LOGIC ---
+        const CART_KEY = 'wishlistItems';
+        const TIME_KEY = 'wishlistTime';
+        const EXPIRY_MS = 24 * 60 * 60 * 1000;
+
+        function initCart() {
+            const now = new Date().getTime();
+            const setupTime = localStorage.getItem(TIME_KEY);
+            if (setupTime && (now - setupTime > EXPIRY_MS)) {
+                localStorage.removeItem(CART_KEY);
+                localStorage.removeItem(TIME_KEY);
+            } else if (!setupTime) {
+                localStorage.setItem(TIME_KEY, now);
+            }
+            updateCartDisplay();
+        }
+
+        function updateCartDisplay() {
+            const items = JSON.parse(localStorage.getItem(CART_KEY)) || [];
+            document.getElementById('cart-display').innerText = `WISHLIST: ${items.length}`;
+        }
+
+        window.addToCart = function(id) {
+            if (!id || id === "undefined") { alert("Error: Product ID missing."); return; }
+            const now = new Date().getTime();
+            if (!localStorage.getItem(TIME_KEY)) localStorage.setItem(TIME_KEY, now);
+            let items = JSON.parse(localStorage.getItem(CART_KEY)) || [];
+            
+            if(items.includes(id)){
+                alert("Already in wishlist!");
+                return;
+            }
+
+            items.push(id);
+            localStorage.setItem(CART_KEY, JSON.stringify(items));
+            updateCartDisplay();
+            alert(`Added to Wishlist!`);
+        }
+
+        window.buyOnWhatsapp = function(name, cat, price, img) {
+            const phone = "91987654";
+            const text = `Hi, I want to buy:\nProduct: ${name}\nCategory: ${cat}\nPrice: ₹${price}\nImage: ${img}`;
+            window.open(`https://wa.me/${phone}?text=${encodeURIComponent(text)}`, '_blank');
+        }
+
+        document.addEventListener('DOMContentLoaded', initCart);
+    </script>
+
+    <!-- FIREBASE INTEGRATION -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-app.js";
+        import { getFirestore, collection, getDocs, doc, getDoc } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore.js";
+
+        // ===========================================
+        // FIREBASE CONFIG
+        // ===========================================
+        const firebaseConfig = {
+            apiKey: "AIzaSyCgvpBx3VP07uPfhioY3-4nDQMIxbZfbpE",
+            authDomain: "watchshop-b55b1.firebaseapp.com",
+            projectId: "watchshop-b55b1",
+            storageBucket: "watchshop-b55b1.firebasestorage.app",
+            messagingSenderId: "258542057518",
+            appId: "1:258542057518:web:ae3bfe538cf098c09ec7bf"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // 1. Fetch Promos (Using placeholders or if you created footwear_box1 in admin)
+        // Since Admin currently only has Women/Men, we'll try to fetch footwear specific, or default to general structure
+        async function fetchPromos() {
+            const container = document.getElementById('promo-container');
+            const boxes = ['footwear_box1', 'footwear_box2']; // IDs to check in DB
+            let html = '';
+
+            for (const boxId of boxes) {
+                try {
+                    const docSnap = await getDoc(doc(db, "promos", boxId));
+                    if (docSnap.exists()) {
+                        let d = docSnap.data();
+                        
+                        let bgStyle = '';
+                        if (d.bg && (d.bg.includes('http') || d.bg.includes('data:image'))) {
+                            bgStyle = `background: url('${d.bg}') center/cover;`;
+                        } else {
+                            bgStyle = `background: ${d.bg || '#333'};`;
+                        }
+                        
+                        let imgHtml = d.img ? `<img src="${d.img}" class="promo-img" alt="Promo Item">` : '';
+
+                        html += `
+                            <div class="promo-box" style="${bgStyle}">
+                                <div class="promo-content">
+                                    <p>${d.subtitle || 'Comfort First'}</p>
+                                    <h3>${d.title || 'New Arrivals'}</h3>
+                                    <a href="shop.html" class="promo-btn">${d.btnText || 'Shop Now'}</a>
+                                </div>
+                                ${imgHtml}
+                            </div>
+                        `;
+                    } else {
+                        // Fallback static boxes if specific footwear promos aren't set in DB yet
+                        const fallbackTitle = boxId.includes('1') ? "Sneakers" : "Formal";
+                        const fallbackBg = boxId.includes('1') ? "#222" : "#444";
+                        html += `
+                            <div class="promo-box" style="background:${fallbackBg};">
+                                <div class="promo-content">
+                                    <p>Exclusive</p>
+                                    <h3>${fallbackTitle}</h3>
+                                    <a href="shop.html" class="promo-btn">Shop Now</a>
+                                </div>
+                            </div>`;
+                    }
+                } catch(e) { console.log(e); }
+            }
+            container.innerHTML = html;
+        }
+
+        // 2. Fetch Footwear Products
+        async function fetchFootwear() {
+            const container = document.getElementById('footwear-products-container');
+            
+            try {
+                const querySnapshot = await getDocs(collection(db, "products"));
+                
+                container.innerHTML = "";
+                let count = 0;
+
+                querySnapshot.forEach((doc) => {
+                    let p = doc.data();
+                    let id = doc.id;
+                    
+                    // Filter for "Footwear"
+                    if (p.category === "Footwear") {
+                        count++;
+                        const formattedPrice = Number(p.price).toLocaleString('en-IN');
+                        const imgUrl = p.image && p.image.startsWith('http') ? p.image : `images/${p.image}`;
+                        const safeName = p.name.replace(/'/g, "");
+                        
+                        const html = `
+                            <div class="clean-card fade-in-up visible">
+                                <div class="clean-img"><img src="${imgUrl}" alt="${p.name}"></div>
+                                <span class="clean-cat">${p.type || p.category}</span>
+                                <div class="clean-title">${p.name}</div>
+                                <div class="clean-price">₹${formattedPrice}</div>
+                                <div class="card-actions">
+                                    <button class="c-btn c-cart" onclick="addToCart('${id}')" title="Add to Wishlist"><i class="fas fa-heart"></i></button>
+                                    <button class="c-btn c-wp" onclick="buyOnWhatsapp('${safeName}', 'Footwear', '${formattedPrice}', '${imgUrl}')" title="Buy on WhatsApp"><i class="fab fa-whatsapp"></i></button>
+                                </div>
+                            </div>
+                        `;
+                        container.innerHTML += html;
+                    }
+                });
+
+                if (count === 0) {
+                    container.innerHTML = "<p style='grid-column: 1/-1; text-align:center;'>No footwear found in this collection.</p>";
+                }
+
+            } catch (error) {
+                console.error("Error loading products:", error);
+                container.innerHTML = "<p style='grid-column: 1/-1; text-align:center;'>Error loading products.</p>";
+            }
+        }
+
+        fetchPromos();
+        fetchFootwear();
+    </script>
+</body>
+</html>
